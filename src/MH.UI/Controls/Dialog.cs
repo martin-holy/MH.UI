@@ -1,14 +1,16 @@
-﻿using MH.UI.Localization;
-using MH.Utils;
+﻿using MH.Utils;
 using MH.Utils.BaseClasses;
 using MH.Utils.Localization;
 using System;
+using System.Reflection;
 using System.Threading.Tasks;
 
 namespace MH.UI.Controls;
 
 public class Dialog(string title, string icon) : ObservableObject {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "Dialog.";
     public const string Cancel = _prefix + "Cancel.cmd";
     public const string Close = _prefix + "Close.cmd";
@@ -17,7 +19,7 @@ public class Dialog(string title, string icon) : ObservableObject {
     public const string Yes = _prefix + "Yes.cmd";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (Cancel, "Cancel"),
         (Close, "Close"),
         (No, "No"),
@@ -27,16 +29,13 @@ public class Dialog(string title, string icon) : ObservableObject {
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
   }
 
   static Dialog() {
-    _loc.Register();
-
-    CancelCommand = new(x => SetResult(x, 0), null, L.Get(_loc.Cancel));
-    CloseCommand = new(x => SetResult(x, 0), null, L.Get(_loc.Close));
-    NoCommand = new(x => SetResult(x, 0), null, L.Get(_loc.No));
-    OkCommand = new(x => SetResult(x, 1), null, L.Get(_loc.Ok));
-    YesCommand = new(x => SetResult(x, 1), null, L.Get(_loc.Yes));
+    LocalizationManager.LanguageChanged += _localize;
   }
 
   private string _title = title;
@@ -57,14 +56,14 @@ public class Dialog(string title, string icon) : ObservableObject {
       if (_result == value) return;
       _result = value;
       _ = _handleResultAsync(value).ConfigureAwait(false);
-      }
     }
+  }
 
-  public static RelayCommand<Dialog> CancelCommand { get; }
-  public static RelayCommand<Dialog> CloseCommand { get; }
-  public static RelayCommand<Dialog> NoCommand { get; }
-  public static RelayCommand<Dialog> OkCommand { get; }
-  public static RelayCommand<Dialog> YesCommand { get; }
+  public static RelayCommand<Dialog> CancelCommand { get; } = new(x => SetResult(x, 0), null, _loc.Get(_loc.Cancel));
+  public static RelayCommand<Dialog> CloseCommand { get; } = new(x => SetResult(x, 0), null, _loc.Get(_loc.Close));
+  public static RelayCommand<Dialog> NoCommand { get; } = new(x => SetResult(x, 0), null, _loc.Get(_loc.No));
+  public static RelayCommand<Dialog> OkCommand { get; } = new(x => SetResult(x, 1), null, _loc.Get(_loc.Ok));
+  public static RelayCommand<Dialog> YesCommand { get; } = new(x => SetResult(x, 1), null, _loc.Get(_loc.Yes));
 
   public static void SetResult(Dialog? dialog, int result) {
     if (dialog != null) dialog.Result = result;
@@ -112,5 +111,13 @@ public class Dialog(string title, string icon) : ObservableObject {
       TaskCompletionSource.TrySetException(ex);
       Log.Error(ex);
     }
+  }
+
+  private static void _localize() {
+    CancelCommand.Text = _loc.Get(_loc.Cancel);
+    CloseCommand.Text = _loc.Get(_loc.Close);
+    NoCommand.Text = _loc.Get(_loc.No);
+    OkCommand.Text = _loc.Get(_loc.Ok);
+    YesCommand.Text = _loc.Get(_loc.Yes);
   }
 }
