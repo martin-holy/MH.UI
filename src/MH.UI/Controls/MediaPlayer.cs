@@ -2,8 +2,10 @@
 using MH.Utils;
 using MH.Utils.BaseClasses;
 using MH.Utils.EventsArgs;
+using MH.Utils.Localization;
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using Timer = System.Timers.Timer;
@@ -11,6 +13,48 @@ using Timer = System.Timers.Timer;
 namespace MH.UI.Controls;
 
 public sealed class MediaPlayer : ObservableObject {
+  internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
+    private const string _prefix = "MediaPlayer.";
+    public const string PlayTypeVideo = _prefix + "PlayType.Video";
+    public const string PlayTypeClip = _prefix + "PlayType.Clip";
+    public const string PlayTypeClips = _prefix + "PlayType.Clips";
+    public const string PlayTypeGroup = _prefix + "PlayType.Group";
+    public const string Delete = _prefix + "Delete.cmd";
+    public const string Pause = _prefix + "Pause.cmd";
+    public const string Play = _prefix + "Play.cmd";
+    public const string SeekToEnd = _prefix + "SeekToEnd.cmd";
+    public const string SeekToStart = _prefix + "SeekToStart.cmd";
+    public const string SetEndMarker = _prefix + "SetEndMarker.cmd";
+    public const string SetNewClip = _prefix + "SetNewClip.cmd";
+    public const string SetNewImage = _prefix + "SetNewImage.cmd";
+    public const string SetStartMarker = _prefix + "SetStartMarker.cmd";
+
+    static _loc() {
+      LocalizationManager.Register(_assembly, [
+        (PlayTypeVideo, "Video"),
+        (PlayTypeClip, "Clip"),
+        (PlayTypeClips, "Clips"),
+        (PlayTypeGroup, "Group"),
+        (Delete, "Delete"),
+        (Pause, "Pause"),
+        (Play, "Play"),
+        (SeekToEnd, "Seek to end"),
+        (SeekToStart, "Seek to start"),
+        (SetEndMarker, "Set end"),
+        (SetNewClip, "Create new or close video clip"),
+        (SetNewImage, "Create new video image"),
+        (SetStartMarker, "Set start")
+      ]);
+    }
+
+    public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+  }
+
   public enum MediaPlayType { Video, Clip, Clips, Group }
   public enum TimelineShift { Beginning, LargeBack, SmallBack, SmallForward, LargeForward, End }
 
@@ -19,6 +63,7 @@ public sealed class MediaPlayer : ObservableObject {
   private IUiMediaPlayer? _uiPlayer;
   private readonly Timer _clipTimer;
   private readonly Timer _timelineTimer;
+  private KeyValuePair<MediaPlayType, string>[] _playTypes;
   private IVideoItem? _currentItem;
   private MediaPlayType _playType = MediaPlayType.Video;
   private bool _autoPlay = true;
@@ -38,13 +83,7 @@ public sealed class MediaPlayer : ObservableObject {
   private double _volume = 0.5;
   private string _source = string.Empty;
 
-  public static KeyValuePair<MediaPlayType, string>[] PlayTypes { get; } = [
-    new(MediaPlayType.Video, "Video"),
-    new(MediaPlayType.Clip, "Clip"),
-    new(MediaPlayType.Clips, "Clips"),
-    new(MediaPlayType.Group, "Group")
-  ];
-
+  public KeyValuePair<MediaPlayType, string>[] PlayTypes { get => _playTypes; private set { _playTypes = value; OnPropertyChanged(); } }
   public IVideoItem? CurrentItem { get => _currentItem; private set { _currentItem = value; OnPropertyChanged(); } }
   public bool AutoPlay { get => _autoPlay; set { _autoPlay = value; OnPropertyChanged(); } }
   public int RepeatForSeconds { get => _repeatForSeconds; set { _repeatForSeconds = value; OnPropertyChanged(); } }
@@ -184,20 +223,21 @@ public sealed class MediaPlayer : ObservableObject {
   public event EventHandler? MediaEndedEvent;
 
   public MediaPlayer() {
+    _playTypes = _getPlayTypes();
     _clipTimer = new() { Interval = 10 };
     _clipTimer.Elapsed += delegate { _onClipTimer(); };
     _timelineTimer = new() { Interval = 250 };
     _timelineTimer.Elapsed += delegate { _onTimelineTimer(); };
 
-    DeleteItemCommand = new(_deleteItem, () => CurrentItem != null, Res.IconXCross, "Delete");
-    PauseCommand = new(() => IsPlaying = false, Res.IconPause, "Pause");
-    PlayCommand = new(() => IsPlaying = true, _haveSource, Res.IconPlay, "Play");
-    SeekToEndCommand = new(() => _seekTo(false), () => CurrentItem is IVideoClip, Res.IconChevronLeft, "Seek to end");
-    SeekToStartCommand = new(() => _seekTo(true), () => CurrentItem != null, Res.IconChevronRight, "Seek to start");
-    SetEndMarkerCommand = new(() => _setMarker(false), () => CurrentItem is IVideoClip, Res.IconChevronDown, "Set end");
-    SetNewClipCommand = new(_setNewClip, _haveSource, Res.IconMovieClapper, "Create new or close video clip");
-    SetNewImageCommand = new(_setNewImage, _haveSource, Res.IconImage, "Create new video image");
-    SetStartMarkerCommand = new(() => _setMarker(true), () => CurrentItem != null, Res.IconChevronDown, "Set start");
+    DeleteItemCommand = new(_deleteItem, () => CurrentItem != null, Res.IconXCross, _loc.Get(_loc.Delete));
+    PauseCommand = new(() => IsPlaying = false, Res.IconPause, _loc.Get(_loc.Pause));
+    PlayCommand = new(() => IsPlaying = true, _haveSource, Res.IconPlay, _loc.Get(_loc.Play));
+    SeekToEndCommand = new(() => _seekTo(false), () => CurrentItem is IVideoClip, Res.IconChevronLeft, _loc.Get(_loc.SeekToEnd));
+    SeekToStartCommand = new(() => _seekTo(true), () => CurrentItem != null, Res.IconChevronRight, _loc.Get(_loc.SeekToStart));
+    SetEndMarkerCommand = new(() => _setMarker(false), () => CurrentItem is IVideoClip, Res.IconChevronDown, _loc.Get(_loc.SetEndMarker));
+    SetNewClipCommand = new(_setNewClip, _haveSource, Res.IconMovieClapper, _loc.Get(_loc.SetNewClip));
+    SetNewImageCommand = new(_setNewImage, _haveSource, Res.IconImage, _loc.Get(_loc.SetNewImage));
+    SetStartMarkerCommand = new(() => _setMarker(true), () => CurrentItem != null, Res.IconChevronDown, _loc.Get(_loc.SetStartMarker));
     TimelineShiftBeginningCommand = new(() => _shiftTimeline(TimelineShift.Beginning), _haveSource, Res.IconTimelineShiftBeginning);
     TimelineShiftEndCommand = new(() => _shiftTimeline(TimelineShift.End), _haveSource, Res.IconTimelineShiftEnd);
     TimelineShiftLargeBackCommand = new(() => _shiftTimeline(TimelineShift.LargeBack), _haveSource, Res.IconTimelineShiftLargeBack);
@@ -207,6 +247,8 @@ public sealed class MediaPlayer : ObservableObject {
     TimelineSliderChangeEndedCommand = new(_timelineSliderChangeEnded);
     TimelineSliderChangeStartedCommand = new(_timelineSliderChangeStarted);
     TimelineSliderValueChangedCommand = new(_timelineSliderValueChanged);
+
+    LocalizationManager.LanguageChanged += _localize;
   }
 
   ~MediaPlayer() {
@@ -464,5 +506,26 @@ public sealed class MediaPlayer : ObservableObject {
     TimelineShiftLargeForwardCommand.RaiseCanExecuteChanged();
     TimelineShiftSmallBackCommand.RaiseCanExecuteChanged();
     TimelineShiftSmallForwardCommand.RaiseCanExecuteChanged();
+  }
+
+  private static KeyValuePair<MediaPlayType, string>[] _getPlayTypes() => [
+    new(MediaPlayType.Video, _loc.Get(_loc.PlayTypeVideo)),
+    new(MediaPlayType.Clip, _loc.Get(_loc.PlayTypeClip)),
+    new(MediaPlayType.Clips, _loc.Get(_loc.PlayTypeClips)),
+    new(MediaPlayType.Group, _loc.Get(_loc.PlayTypeGroup))
+  ];
+
+  private void _localize() {
+    PlayTypes = _getPlayTypes();
+
+    DeleteItemCommand.Text = _loc.Get(_loc.Delete);
+    PauseCommand.Text = _loc.Get(_loc.Pause);
+    PlayCommand.Text = _loc.Get(_loc.Play);
+    SeekToEndCommand.Text = _loc.Get(_loc.SeekToEnd);
+    SeekToStartCommand.Text = _loc.Get(_loc.SeekToStart);
+    SetEndMarkerCommand.Text = _loc.Get(_loc.SetEndMarker);
+    SetNewClipCommand.Text = _loc.Get(_loc.SetNewClip);
+    SetNewImageCommand.Text = _loc.Get(_loc.SetNewImage);
+    SetStartMarkerCommand.Text = _loc.Get(_loc.SetStartMarker);
   }
 }

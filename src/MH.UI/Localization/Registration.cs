@@ -7,6 +7,7 @@ public static class Registration {
   public static void RegisterAll() {
     CollectionView._loc.Register();
     Dialog._loc.Register();
+    MediaPlayer._loc.Register();
     TabControl._loc.Register();
     UserSettings._loc.Register();
   }
