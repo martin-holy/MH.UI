@@ -1,28 +1,35 @@
-﻿using MH.UI.Localization;
-using MH.Utils;
+﻿using MH.Utils;
 using MH.Utils.BaseClasses;
 using MH.Utils.Localization;
 using System;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text.Json.Serialization;
 
 namespace MH.UI.BaseClasses;
 
 public abstract class UserSettings {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     public const string Save = "UserSettings.Save.cmd";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (Save, "Save")
       ]);
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
   }
 
-  static UserSettings() { _loc.Register(); }
+  private void _localize() {
+    SaveCommand.Text = _loc.Get(_loc.Save);
+  }
 
   private readonly string _filePath;
 
@@ -35,7 +42,8 @@ public abstract class UserSettings {
 
   protected UserSettings(string filePath) {
     _filePath = filePath;
-    SaveCommand = new(Save, () => Modified, Res.IconSave, _loc.Save);
+    SaveCommand = new(Save, () => Modified, Res.IconSave, _loc.Get(_loc.Save));
+    LocalizationManager.LanguageChanged += _localize;
   }
 
   protected void _watchForChanges() {
@@ -58,9 +66,5 @@ public abstract class UserSettings {
   public void SetModified(bool value) {
     Modified = value;
     SaveCommand.RaiseCanExecuteChanged();
-  }
-
-  protected virtual void _localize() {
-    SaveCommand.Text = L.Get(_loc.Save);
   }
 }
