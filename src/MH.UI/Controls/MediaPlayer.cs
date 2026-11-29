@@ -55,6 +55,20 @@ public sealed class MediaPlayer : ObservableObject {
       LocalizationManager.Get(_assembly, key);
   }
 
+  private void _localize() {
+    PlayTypes = _getPlayTypes();
+
+    DeleteItemCommand.Text = _loc.Get(_loc.Delete);
+    PauseCommand.Text = _loc.Get(_loc.Pause);
+    PlayCommand.Text = _loc.Get(_loc.Play);
+    SeekToEndCommand.Text = _loc.Get(_loc.SeekToEnd);
+    SeekToStartCommand.Text = _loc.Get(_loc.SeekToStart);
+    SetEndMarkerCommand.Text = _loc.Get(_loc.SetEndMarker);
+    SetNewClipCommand.Text = _loc.Get(_loc.SetNewClip);
+    SetNewImageCommand.Text = _loc.Get(_loc.SetNewImage);
+    SetStartMarkerCommand.Text = _loc.Get(_loc.SetStartMarker);
+  }
+
   public enum MediaPlayType { Video, Clip, Clips, Group }
   public enum TimelineShift { Beginning, LargeBack, SmallBack, SmallForward, LargeForward, End }
 
@@ -514,18 +528,4 @@ public sealed class MediaPlayer : ObservableObject {
     new(MediaPlayType.Clips, _loc.Get(_loc.PlayTypeClips)),
     new(MediaPlayType.Group, _loc.Get(_loc.PlayTypeGroup))
   ];
-
-  private void _localize() {
-    PlayTypes = _getPlayTypes();
-
-    DeleteItemCommand.Text = _loc.Get(_loc.Delete);
-    PauseCommand.Text = _loc.Get(_loc.Pause);
-    PlayCommand.Text = _loc.Get(_loc.Play);
-    SeekToEndCommand.Text = _loc.Get(_loc.SeekToEnd);
-    SeekToStartCommand.Text = _loc.Get(_loc.SeekToStart);
-    SetEndMarkerCommand.Text = _loc.Get(_loc.SetEndMarker);
-    SetNewClipCommand.Text = _loc.Get(_loc.SetNewClip);
-    SetNewImageCommand.Text = _loc.Get(_loc.SetNewImage);
-    SetStartMarkerCommand.Text = _loc.Get(_loc.SetStartMarker);
-  }
 }

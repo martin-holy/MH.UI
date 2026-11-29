@@ -34,8 +34,12 @@ public class Dialog(string title, string icon) : ObservableObject {
       LocalizationManager.Get(_assembly, key);
   }
 
-  static Dialog() {
-    LocalizationManager.LanguageChanged += _localize;
+  private static void _localizeStatic() {
+    CancelCommand.Text = _loc.Get(_loc.Cancel);
+    CloseCommand.Text = _loc.Get(_loc.Close);
+    NoCommand.Text = _loc.Get(_loc.No);
+    OkCommand.Text = _loc.Get(_loc.Ok);
+    YesCommand.Text = _loc.Get(_loc.Yes);
   }
 
   private string _title = title;
@@ -64,6 +68,10 @@ public class Dialog(string title, string icon) : ObservableObject {
   public static RelayCommand<Dialog> NoCommand { get; } = new(x => SetResult(x, 0), null, _loc.Get(_loc.No));
   public static RelayCommand<Dialog> OkCommand { get; } = new(x => SetResult(x, 1), null, _loc.Get(_loc.Ok));
   public static RelayCommand<Dialog> YesCommand { get; } = new(x => SetResult(x, 1), null, _loc.Get(_loc.Yes));
+
+  static Dialog() {
+    LocalizationManager.LanguageChanged += _localizeStatic;
+  }
 
   public static void SetResult(Dialog? dialog, int result) {
     if (dialog != null) dialog.Result = result;
@@ -111,13 +119,5 @@ public class Dialog(string title, string icon) : ObservableObject {
       TaskCompletionSource.TrySetException(ex);
       Log.Error(ex);
     }
-  }
-
-  private static void _localize() {
-    CancelCommand.Text = _loc.Get(_loc.Cancel);
-    CloseCommand.Text = _loc.Get(_loc.Close);
-    NoCommand.Text = _loc.Get(_loc.No);
-    OkCommand.Text = _loc.Get(_loc.Ok);
-    YesCommand.Text = _loc.Get(_loc.Yes);
   }
 }

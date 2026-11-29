@@ -1,5 +1,4 @@
-﻿using MH.UI.Localization;
-using MH.Utils.BaseClasses;
+﻿using MH.Utils.BaseClasses;
 using MH.Utils.Interfaces;
 using MH.Utils.Localization;
 using MH.Utils.Tree;
@@ -7,23 +6,31 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Reflection;
 
 namespace MH.UI.Controls;
 
 public class TabControl : ObservableObject {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     public const string CloseTab = "TabControl.CloseTab.cmd";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (CloseTab, "Close")
       ]);
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
   }
 
-  static TabControl() { _loc.Register(); }
+  private void _localize() {
+    CloseTabCommand.Text = _loc.Get(_loc.CloseTab);
+  }
 
   private IListItem? _selected;
   private bool _canCloseTabs;
@@ -44,9 +51,10 @@ public class TabControl : ObservableObject {
   public TabControl(TabStrip tabStrip) {
     TabStrip = tabStrip;
     SelectTabCommand = new(_setSelected);
-    CloseTabCommand = new(Close, Res.IconXCross, L.Get(_loc.CloseTab));
+    CloseTabCommand = new(Close, Res.IconXCross, _loc.Get(_loc.CloseTab));
 
     Tabs.CollectionChanged += (_, _) => TabStrip.UpdateMaxTabSize(Tabs.Count);
+    LocalizationManager.LanguageChanged += _localize;
   }
 
   protected void _raiseTabActivated(IListItem tab) => TabActivatedEvent?.Invoke(this, tab);

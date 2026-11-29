@@ -1,6 +1,5 @@
 ﻿using MH.UI.Dialogs;
 using MH.UI.Interfaces;
-using MH.UI.Localization;
 using MH.Utils;
 using MH.Utils.BaseClasses;
 using MH.Utils.EventsArgs;
@@ -12,6 +11,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -21,6 +21,8 @@ public interface ICollectionViewHost : ITreeViewHost;
 
 public abstract class CollectionView : TreeView {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "CollectionView.";
     public const string Shuffle = _prefix + "Shuffle.cmd";
     public const string SortOrderAscending = _prefix + "SortOrder.Ascending";
@@ -40,7 +42,7 @@ public abstract class CollectionView : TreeView {
     public const string OpenGroupByDialog = _prefix + "OpenGroupByDialog.cmd";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (Shuffle, "Shuffle"),
         (SortOrderAscending, "Ascending"),
         (SortOrderDescending, "Descending"),
@@ -61,25 +63,22 @@ public abstract class CollectionView : TreeView {
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
   }
 
-  static CollectionView() {
-    _loc.Register();
+  private static void _localizeStatic() {
+    SortOrderTextMap[0] = new(SortOrder.Ascending, _loc.Get(_loc.SortOrderAscending));
+    SortOrderTextMap[1] = new(SortOrder.Descending, _loc.Get(_loc.SortOrderDescending));
 
-    SortOrderTextMap = [
-      new(SortOrder.Ascending, L.Get(_loc.SortOrderAscending)),
-      new(SortOrder.Descending, L.Get(_loc.SortOrderDescending))
-    ];
-
-    _viewModeTextMap = new() {
-      { ViewMode.Content, L.Get(_loc.ViewModeContent) },
-      { ViewMode.Details, L.Get(_loc.ViewModeDetails) },
-      { ViewMode.List, L.Get(_loc.ViewModeList) },
-      { ViewMode.ThumbBig, L.Get(_loc.ViewModeThumbBig) },
-      { ViewMode.ThumbMedium, L.Get(_loc.ViewModeThumbMedium) },
-      { ViewMode.ThumbSmall, L.Get(_loc.ViewModeThumbSmall) },
-      { ViewMode.Tiles, L.Get(_loc.ViewModeTiles) }
-    };
+    _viewModeTextMap[ViewMode.Content] = _loc.Get(_loc.ViewModeContent);
+    _viewModeTextMap[ViewMode.Details] = _loc.Get(_loc.ViewModeDetails);
+    _viewModeTextMap[ViewMode.List] = _loc.Get(_loc.ViewModeList);
+    _viewModeTextMap[ViewMode.ThumbBig] = _loc.Get(_loc.ViewModeThumbBig);
+    _viewModeTextMap[ViewMode.ThumbMedium] = _loc.Get(_loc.ViewModeThumbMedium);
+    _viewModeTextMap[ViewMode.ThumbSmall] = _loc.Get(_loc.ViewModeThumbSmall);
+    _viewModeTextMap[ViewMode.Tiles] = _loc.Get(_loc.ViewModeTiles);
   }
 
   public enum SortOrder { Ascending, Descending }
@@ -110,8 +109,25 @@ public abstract class CollectionView : TreeView {
   public string Icon { get; set; }
   public string Name { get; set; }
   public static int ItemBorderSize { get; set; } = 2;
-  public static KeyValuePair<SortOrder, string>[] SortOrderTextMap { get; }
-  protected static readonly Dictionary<ViewMode, string> _viewModeTextMap;
+
+  public static KeyValuePair<SortOrder, string>[] SortOrderTextMap { get; } = [
+    new (SortOrder.Ascending, _loc.Get(_loc.SortOrderAscending)),
+    new (SortOrder.Descending, _loc.Get(_loc.SortOrderDescending))
+  ];
+
+  protected static readonly Dictionary<ViewMode, string> _viewModeTextMap = new() {
+    { ViewMode.Content, _loc.Get(_loc.ViewModeContent) },
+    { ViewMode.Details, _loc.Get(_loc.ViewModeDetails) },
+    { ViewMode.List, _loc.Get(_loc.ViewModeList) },
+    { ViewMode.ThumbBig, _loc.Get(_loc.ViewModeThumbBig) },
+    { ViewMode.ThumbMedium, _loc.Get(_loc.ViewModeThumbMedium) },
+    { ViewMode.ThumbSmall, _loc.Get(_loc.ViewModeThumbSmall) },
+    { ViewMode.Tiles, _loc.Get(_loc.ViewModeTiles) }
+  };
+
+  static CollectionView() {
+    LocalizationManager.LanguageChanged += _localizeStatic;
+  }
 
   protected CollectionView(string icon, string name, ViewMode[] viewModes) {
     Icon = icon;
@@ -146,6 +162,14 @@ public abstract class CollectionView : TreeView {
 }
 
 public abstract class CollectionView<T> : CollectionView where T : class, ISelectable {
+  private void _localize() {
+    OpenGroupByDialogCommand.Text = _loc.Get(_loc.OpenGroupByDialog);
+    ShuffleCommand.Text = _loc.Get(_loc.Shuffle);
+    SortCommand.Text = _loc.Get(_loc.Sort);
+    SortAscendingCommand.Text = _loc.Get(_loc.SortAscending);
+    SortDescendingCommand.Text = _loc.Get(_loc.SortDescending);
+  }
+
   private readonly HashSet<CollectionViewGroup<T>> _groupByItemsRoots = [];
   private readonly GroupByDialog _groupByDialog = new();
   private readonly HashSet<T> _pendingRemove = [];
@@ -188,11 +212,13 @@ public abstract class CollectionView<T> : CollectionView where T : class, ISelec
 
   protected CollectionView(string icon, string name, ViewMode[] viewModes) : base(icon, name, viewModes) {
     Root = new(this, [], null);
-    OpenGroupByDialogCommand = new(_openGroupByDialog, Res.IconGroup, L.Get(_loc.OpenGroupByDialog));
-    ShuffleCommand = new(_shuffle, Res.IconRandom, L.Get(_loc.Shuffle));
-    SortCommand = new(_sort, Res.IconSort, L.Get(_loc.Sort));
-    SortAscendingCommand = new(g => _sortBy(g!, g!.CurrentSortField, SortOrder.Ascending), g => g != null, null, L.Get(_loc.SortAscending));
-    SortDescendingCommand = new(g => _sortBy(g!, g!.CurrentSortField, SortOrder.Descending), g => g != null, null, L.Get(_loc.SortDescending));
+    OpenGroupByDialogCommand = new(_openGroupByDialog, Res.IconGroup, _loc.Get(_loc.OpenGroupByDialog));
+    ShuffleCommand = new(_shuffle, Res.IconRandom, _loc.Get(_loc.Shuffle));
+    SortCommand = new(_sort, Res.IconSort, _loc.Get(_loc.Sort));
+    SortAscendingCommand = new(g => _sortBy(g!, g!.CurrentSortField, SortOrder.Ascending), g => g != null, null, _loc.Get(_loc.SortAscending));
+    SortDescendingCommand = new(g => _sortBy(g!, g!.CurrentSortField, SortOrder.Descending), g => g != null, null, _loc.Get(_loc.SortDescending));
+
+    LocalizationManager.LanguageChanged += _localize;
   }
 
   protected void _raiseItemOpened(T item) => ItemOpenedEvent?.Invoke(this, item);
@@ -529,7 +555,7 @@ public abstract class CollectionView<T> : CollectionView where T : class, ISelec
       new MenuItem(ShuffleCommand, group)
     };
 
-    var sortMenu = new MenuItem(Res.IconSort, L.Get(_loc.TxtSortBy));
+    var sortMenu = new MenuItem(Res.IconSort, _loc.Get(_loc.TxtSortBy));
 
     foreach (var field in GetSortFields()) {
       var cmd = new RelayCommand<CollectionViewGroup<T>>(
@@ -549,7 +575,7 @@ public abstract class CollectionView<T> : CollectionView where T : class, ISelec
     items.Add(sortMenu);
 
     if (ViewModes.Length > 1)
-      items.Add(new MenuItem(null, L.Get(_loc.TxtViewMode),
+      items.Add(new MenuItem(null, _loc.Get(_loc.TxtViewMode),
         ViewModes.Select(vm => new MenuItem(
           new RelayCommand<ICollectionViewGroup>(g => g?.SetViewMode(vm), g => g != null, null, _viewModeTextMap[vm]), item))));
 
