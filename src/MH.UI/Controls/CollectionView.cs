@@ -87,9 +87,11 @@ public abstract class CollectionView : TreeView {
 
   protected bool _layoutDirty;
 
-  public class SortField<T>(string name, string title, Func<T, IComparable> selector, IComparer? comparer = null) {
+  public class SortField<T>(string name, string title, Func<T, IComparable> selector, IComparer? comparer = null) : ObservableObject {
+    private string _title = title;
+
     public string Name { get; } = name;
-    public string Title { get; } = title;
+    public string Title { get => _title; set { _title = value; OnPropertyChanged(); } }
     public Func<T, IComparable> Selector { get; } = selector;
     public IComparer? Comparer { get; } = comparer;
 
