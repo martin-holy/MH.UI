@@ -1,12 +1,31 @@
 ﻿using MH.UI.Controls;
 using MH.UI.Interfaces;
+using MH.Utils.Localization;
 using MH.Utils.Tree;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Threading.Tasks;
 
 namespace MH.UI.Dialogs;
 
 public class GroupByDialog : Dialog {
+  internal new static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
+    public const string Title = "GroupByDialog.dlg.Title";
+
+    static _loc() {
+      LocalizationManager.Register(_assembly, [
+        (Title, "Chose items for grouping")
+      ]);
+    }
+
+    public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+  }
+
   private bool _isRecursive;
   private bool _isGroupBy = true;
   private bool _isThenBy;
@@ -18,7 +37,7 @@ public class GroupByDialog : Dialog {
   public bool IsThenBy { get => _isThenBy; set { _isThenBy = value; OnPropertyChanged(); } }
   public GroupMode GroupMode { get => _groupMode; set { _groupMode = value; OnPropertyChanged(); } }
 
-  public GroupByDialog() : base("Chose items for grouping", Res.IconGroup) {
+  public GroupByDialog() : base(_loc.Get(_loc.Title), Res.IconGroup) {
     Buttons = [
       new(OkCommand, true),
       new(CancelCommand, false, true)

@@ -1,5 +1,6 @@
 ﻿using MH.UI.BaseClasses;
 using MH.UI.Controls;
+using MH.UI.Dialogs;
 
 namespace MH.UI.Localization;
 
@@ -7,6 +8,7 @@ public static class Registration {
   public static void RegisterAll() {
     CollectionView._loc.Register();
     Dialog._loc.Register();
+    GroupByDialog._loc.Register();
     MediaPlayer._loc.Register();
     TabControl._loc.Register();
     UserSettings._loc.Register();
