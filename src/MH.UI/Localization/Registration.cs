@@ -11,6 +11,7 @@ public static class Registration {
     GroupByDialog._loc.Register();
     InputDialog._loc.Register();
     MediaPlayer._loc.Register();
+    SelectFromListDialog._loc.Register();
     TabControl._loc.Register();
     UserSettings._loc.Register();
   }
