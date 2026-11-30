@@ -9,6 +9,7 @@ public static class Registration {
     CollectionView._loc.Register();
     Dialog._loc.Register();
     GroupByDialog._loc.Register();
+    InputDialog._loc.Register();
     MediaPlayer._loc.Register();
     TabControl._loc.Register();
     UserSettings._loc.Register();

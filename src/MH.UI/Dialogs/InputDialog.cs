@@ -1,10 +1,29 @@
 ﻿using MH.UI.Controls;
 using MH.Utils.BaseClasses;
+using MH.Utils.Localization;
 using System;
+using System.Reflection;
 
 namespace MH.UI.Dialogs;
 
 public class InputDialog : Dialog {
+  internal new static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
+    public const string Ok = "InputDialog.dlg.btn.Ok";
+
+    static _loc() {
+      LocalizationManager.Register(_assembly, [
+        (Ok, "Ok")
+      ]);
+    }
+
+    public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+  }
+
   private string _message;
   private string? _answer;
   private string? _errorMessage;
@@ -22,7 +41,7 @@ public class InputDialog : Dialog {
     _validator = validator;
 
     Buttons = [
-      new(new RelayCommand(_validate, Res.IconCheckMark, "Ok"), true),
+      new(new RelayCommand(_validate, Res.IconCheckMark, _loc.Get(_loc.Ok)), true),
       new(CancelCommand, false, true)
     ];
   }
