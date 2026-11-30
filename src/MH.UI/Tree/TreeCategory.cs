@@ -3,12 +3,13 @@ using MH.UI.Dialogs;
 using MH.Utils;
 using MH.Utils.BaseClasses;
 using MH.Utils.DB.Repositories;
-using MH.Utils.Extensions;
 using MH.Utils.Interfaces;
+using MH.Utils.Localization;
 using MH.Utils.Tree;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 
 namespace MH.UI.Tree;
@@ -36,6 +37,80 @@ public interface ITreeCategory : ITreeItem {
 }
 
 public class TreeCategory : TreeItem, ITreeCategory {
+  internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
+    private const string _prefix = "TreeCategory.";
+    public const string DeleteMessage = _prefix + "Delete.dlg.Message";
+    public const string DeleteTitle = _prefix + "Delete.dlg.Title";
+    public const string GroupCreate = _prefix + "GroupCreate.cmd";
+    public const string GroupCreateMessage = _prefix + "GroupCreate.dlg.Message";
+    public const string GroupCreateTitle = _prefix + "GroupCreate.dlg.Title";
+    public const string GroupDelete = _prefix + "GroupDelete.cmd";
+    public const string GroupMoveInItems = _prefix + "GroupMoveInItems.cmd";
+    public const string GroupMoveInItemsMessage = _prefix + "GroupMoveInItems.dlg.Message";
+    public const string GroupMoveInItemsTitle = _prefix + "GroupMoveInItems.dlg.Title";
+    public const string GroupRename = _prefix + "GroupRename.cmd";
+    public const string GroupRenameMessage = _prefix + "GroupRename.dlg.Message";
+    public const string GroupRenameTitle = _prefix + "GroupRename.dlg.Title";
+    public const string ItemCreate = _prefix + "ItemCreate.cmd";
+    public const string ItemCreateMessage = _prefix + "ItemCreate.dlg.Message";
+    public const string ItemCreateTitle = _prefix + "ItemCreate.dlg.Title";
+    public const string ItemDelete = _prefix + "ItemDelete.cmd";
+    public const string ItemMoveToGroup = _prefix + "ItemMoveToGroup.cmd";
+    public const string ItemRename = _prefix + "ItemRrename.cmd";
+    public const string ItemRenameMessage = _prefix + "ItemRename.dlg.Message";
+    public const string ItemRenameTitle = _prefix + "ItemRename.dlg.Title";
+
+    static _loc() {
+      LocalizationManager.Register(_assembly, [
+        (DeleteMessage, "Do you really want to delete '{0}'?"),
+        (DeleteTitle, "Delete Confirmation"),
+        (GroupCreate, "New Group"),
+        (GroupCreateMessage, "Enter the name of the new Group"),
+        (GroupCreateTitle, "New Group"),
+        (GroupDelete, "Delete Group"),
+        (GroupMoveInItems, "Move items here"),
+        (GroupMoveInItemsMessage + ".one", "Do you really want to move {0} item to this group?"),
+        (GroupMoveInItemsMessage + ".other", "Do you really want to move {0} items to this group?"),
+        (GroupMoveInItemsTitle, "Move items to group '{0}'"),
+        (GroupRename, "Rename Group"),
+        (GroupRenameMessage, "Enter the new name for the Group"),
+        (GroupRenameTitle, "Rename Group"),
+        (ItemCreate, "New"),
+        (ItemCreateMessage, "Enter the name of the new Item"),
+        (ItemCreateTitle, "New Item"),
+        (ItemDelete, "Delete"),
+        (ItemMoveToGroup, "Move to group"),
+        (ItemRename, "Rename"),
+        (ItemRenameMessage, "Enter the new name for the Item"),
+        (ItemRenameTitle, "Rename Item")
+      ]);
+    }
+
+    public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+
+    public static string Format(string key, params object?[] args) =>
+      LocalizationManager.Format(_assembly, key, args);
+
+    public static string FormatPlural(string key, int count, params object?[] args) =>
+      LocalizationManager.FormatPlural(_assembly, key, count, args);
+  }
+
+  private static void _localizeStatic() {
+    ItemCreateCommand.Text = _loc.Get(_loc.ItemCreate);
+    ItemRenameCommand.Text = _loc.Get(_loc.ItemRename);
+    ItemDeleteCommand.Text = _loc.Get(_loc.ItemDelete);
+    ItemMoveToGroupCommand.Text = _loc.Get(_loc.ItemMoveToGroup);
+    GroupMoveInItemsCommand.Text = _loc.Get(_loc.GroupMoveInItems);
+    GroupCreateCommand.Text = _loc.Get(_loc.GroupCreate);
+    GroupRenameCommand.Text = _loc.Get(_loc.GroupRename);
+    GroupDeleteCommand.Text = _loc.Get(_loc.GroupDelete);
+  }
+
   public int Id { get; }
   public bool CanCopyItem { get; set; }
   public bool CanMoveItem { get; set; }
@@ -43,29 +118,33 @@ public class TreeCategory : TreeItem, ITreeCategory {
   public TreeView TreeView { get; }
 
   public static AsyncRelayCommand<ITreeItem> ItemCreateCommand { get; } = new(
-    (item, _) => _getCategory(item)?.ItemCreate(item!) ?? Task.CompletedTask, null, "New");
+    (item, _) => _getCategory(item)?.ItemCreate(item!) ?? Task.CompletedTask, null, _loc.Get(_loc.ItemCreate));
 
   public static AsyncRelayCommand<ITreeItem> ItemRenameCommand { get; } = new(
-    (item, _) => _getCategory(item)?.ItemRename(item!) ?? Task.CompletedTask, null, "Rename");
+    (item, _) => _getCategory(item)?.ItemRename(item!) ?? Task.CompletedTask, null, _loc.Get(_loc.ItemRename));
 
   public static AsyncRelayCommand<ITreeItem> ItemDeleteCommand { get; } = new(
-    (item, _) => _getCategory(item)?.ItemDelete(item!) ?? Task.CompletedTask, null, "Delete");
+    (item, _) => _getCategory(item)?.ItemDelete(item!) ?? Task.CompletedTask, null, _loc.Get(_loc.ItemDelete));
 
   public static AsyncRelayCommand<ITreeItem> ItemMoveToGroupCommand { get; } = new(
-    (item, _) => _getCategory(item)?.ItemMoveToGroup(item!) ?? Task.CompletedTask, null, "Move to group");
+    (item, _) => _getCategory(item)?.ItemMoveToGroup(item!) ?? Task.CompletedTask, null, _loc.Get(_loc.ItemMoveToGroup));
 
   public static AsyncRelayCommand<ITreeGroup> GroupMoveInItemsCommand { get; } = new(
     (item, _) => _getCategory(item)?.GroupMoveInItems(item!) ?? Task.CompletedTask,
-    item => _getCategory(item)?.GroupAnyItemsToMove(item!) ?? false, null, "Move items here");
+    item => _getCategory(item)?.GroupAnyItemsToMove(item!) ?? false, null, _loc.Get(_loc.GroupMoveInItems));
 
   public static AsyncRelayCommand<ITreeCategory> GroupCreateCommand { get; } = new(
-    (item, _) => _getCategory(item)?.GroupCreate(item!) ?? Task.CompletedTask, null, "New Group");
+    (item, _) => _getCategory(item)?.GroupCreate(item!) ?? Task.CompletedTask, null, _loc.Get(_loc.GroupCreate));
 
   public static AsyncRelayCommand<ITreeGroup> GroupRenameCommand { get; } = new(
-    (item, _) => _getCategory(item)?.GroupRename(item!) ?? Task.CompletedTask, null, "Rename Group");
+    (item, _) => _getCategory(item)?.GroupRename(item!) ?? Task.CompletedTask, null, _loc.Get(_loc.GroupRename));
 
   public static AsyncRelayCommand<ITreeGroup> GroupDeleteCommand { get; } = new(
-    (item, _) => _getCategory(item)?.GroupDelete(item!) ?? Task.CompletedTask, null, "Delete Group");
+    (item, _) => _getCategory(item)?.GroupDelete(item!) ?? Task.CompletedTask, null, _loc.Get(_loc.GroupDelete));
+
+  static TreeCategory() {
+    LocalizationManager.LanguageChanged += _localizeStatic;
+  }
 
   public TreeCategory(TreeView treeView, string icon, string name, int id) : base(icon, name) {
     Id = id;
@@ -108,17 +187,31 @@ public class TreeCategory : TreeItem, ITreeCategory {
   }
 
   public static async Task<string?> GetNewName(bool forItem, string? oldName, ITreeItem item, Func<ITreeItem, string?, string?> validator, string icon) {
-    var action = string.IsNullOrEmpty(oldName) ? "New" : "Rename";
-    var target = forItem ? "Item" : "Group";
-    var question = string.IsNullOrEmpty(oldName)
-      ? $"Enter the name of the new {target}."
-      : $"Enter the new name for the {target}.";
-    var inputDialog = new InputDialog(
-      $"{action} {target}",
-      question,
-      icon,
-      oldName,
-      answer => validator(item, answer));
+    var title = string.Empty;
+    var message = string.Empty;
+
+    if (forItem) {
+      if (string.IsNullOrEmpty(oldName)) {
+        title = _loc.Get(_loc.ItemCreateTitle);
+        message = _loc.Get(_loc.ItemCreateMessage);
+      }
+      else {
+        title = _loc.Get(_loc.ItemRenameTitle);
+        message = _loc.Get(_loc.ItemRenameMessage);
+      }
+    }
+    else {
+      if (string.IsNullOrEmpty(oldName)) {
+        title = _loc.Get(_loc.GroupCreateTitle);
+        message = _loc.Get(_loc.GroupCreateMessage);
+      }
+      else {
+        title = _loc.Get(_loc.GroupRenameTitle);
+        message = _loc.Get(_loc.GroupRenameMessage);
+      }
+    }
+
+    var inputDialog = new InputDialog(title, message, icon, oldName, answer => validator(item, answer));
     var result = await Dialog.ShowAsync(inputDialog);
 
     return result == 1 && !string.IsNullOrEmpty(inputDialog.Answer)
@@ -197,7 +290,8 @@ public class TreeCategory<TI>(TreeView treeView, string icon, string name, int i
     }
 
     // items
-    if (src is ITreeItem srcItem)       if (copy)
+    if (src is ITreeItem srcItem)
+      if (copy)
         _treeRepository.ItemCopy(srcItem, dest);
       else
         _treeRepository.ItemMove(srcItem, dest, aboveDest);
@@ -211,8 +305,8 @@ public class TreeCategory<TI>(TreeView treeView, string icon, string name, int i
     if (itemsToMove.Length == 0) return;
 
     if (await Dialog.ShowAsync(new MessageDialog(
-      $"Move items to group '{group.Name}'",
-      "Do you really want to move {0} item{1} to this group?".Plural(itemsToMove.Length),
+      _loc.Format(_loc.GroupMoveInItemsTitle, group.Name),
+      _loc.FormatPlural(_loc.GroupMoveInItemsMessage, itemsToMove.Length),
       Res.IconQuestion,
       true)) != 1) return;
 
@@ -222,8 +316,8 @@ public class TreeCategory<TI>(TreeView treeView, string icon, string name, int i
 
   protected static async Task<bool> _deleteAccepted(string name) =>
     await Dialog.ShowAsync(new MessageDialog(
-      "Delete Confirmation",
-      $"Do you really want to delete '{name}'?",
+      _loc.Get(_loc.DeleteTitle),
+      _loc.Format(_loc.DeleteMessage, name),
       Res.IconQuestion,
       true)) == 1;
 }

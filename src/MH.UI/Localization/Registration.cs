@@ -13,6 +13,7 @@ public static class Registration {
     MediaPlayer._loc.Register();
     SelectFromListDialog._loc.Register();
     TabControl._loc.Register();
+    Tree.TreeCategory._loc.Register();
     UserSettings._loc.Register();
   }
 }
