@@ -15,5 +15,6 @@ public static class Registration {
     TabControl._loc.Register();
     Tree.TreeCategory._loc.Register();
     UserSettings._loc.Register();
+    ViewModels.LogVM._loc.Register();
   }
 }
