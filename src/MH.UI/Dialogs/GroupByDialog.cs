@@ -12,11 +12,18 @@ public class GroupByDialog : Dialog {
   internal new static class _loc {
     private static readonly Assembly _assembly = typeof(_loc).Assembly;
 
-    public const string Title = "GroupByDialog.dlg.Title";
+    private const string _prefix = "GroupByDialog.dlg.";
+    public const string Title = _prefix + "Title";
+    public const string TxtIsGroupBy = _prefix + "txt.IsGroupBy";
+    public const string TxtIsThenBy = _prefix + "txt.IsThenBy";
+    public const string TxtIsRecursive = _prefix + "txt.IsRecursive";
 
     static _loc() {
       LocalizationManager.Register(_assembly, [
-        (Title, "Chose items for grouping")
+        (Title, "Chose items for grouping"),
+        (TxtIsGroupBy, "Is Group By"),
+        (TxtIsThenBy, "Group by - Then by"),
+        (TxtIsRecursive, "Group recursive")
       ]);
     }
 
@@ -36,6 +43,10 @@ public class GroupByDialog : Dialog {
   public bool IsGroupBy { get => _isGroupBy; set { _isGroupBy = value; OnPropertyChanged(); } }
   public bool IsThenBy { get => _isThenBy; set { _isThenBy = value; OnPropertyChanged(); } }
   public GroupMode GroupMode { get => _groupMode; set { _groupMode = value; OnPropertyChanged(); } }
+
+  public string TxtIsGroupBy => _loc.Get(_loc.TxtIsGroupBy);
+  public string TxtIsThenBy => _loc.Get(_loc.TxtIsThenBy);
+  public string TxtIsRecursive => _loc.Get(_loc.TxtIsRecursive);
 
   public GroupByDialog() : base(_loc.Get(_loc.Title), Res.IconGroup) {
     Buttons = [
