@@ -1,5 +1,7 @@
 ﻿using MH.Utils.BaseClasses;
+using MH.Utils.Localization;
 using System;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -8,6 +10,27 @@ namespace MH.UI.Controls;
 public sealed class SlidePanelPinButton;
 
 public class SlidePanel : ObservableObject {
+  internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
+    public const string TxtPinButton = "SlidePanel.txt.PinButton";
+
+    static _loc() {
+      LocalizationManager.Register(_assembly, [
+        (TxtPinButton, "Pin panel")
+      ]);
+    }
+
+    public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+  }
+
+  private void _localize() {
+    OnPropertyChanged(nameof(TxtPinButton));
+  }
+
   public enum LayoutMode { None, Overlay, Docked }
 
   private LayoutMode _mode;
@@ -28,10 +51,12 @@ public class SlidePanel : ObservableObject {
   public double Size { get => _size; set => _setSize(value); }
   public double GridSize { get => _gridSize; set => _setGridSize(value); }
   public int AutoCloseDelay { get => _autoCloseDelay; set { _autoCloseCts?.Cancel(); _autoCloseDelay = value; } }
+  public string TxtPinButton => _loc.Get(_loc.TxtPinButton);
 
   public SlidePanel(Dock dock, object content) {
     Dock = dock;
     Content = content;
+    LocalizationManager.LanguageChanged += _localize;
   }
 
   private void _setMode(LayoutMode value) {
