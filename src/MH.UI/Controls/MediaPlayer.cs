@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Timers;
 using Timer = System.Timers.Timer;
 
 namespace MH.UI.Controls;
@@ -30,6 +31,11 @@ public sealed class MediaPlayer : ObservableObject {
     public const string SetNewClip = _prefix + "SetNewClip.cmd";
     public const string SetNewImage = _prefix + "SetNewImage.cmd";
     public const string SetStartMarker = _prefix + "SetStartMarker.cmd";
+    public const string TxtSpeed = _prefix + "txt.Speed";
+    public const string TxtRepeatForSeconds = _prefix + "txt.RepeatForSeconds";
+    public const string TxtVolume = _prefix + "txt.Volume";
+    public const string TxtMute = _prefix + "txt.Mute";
+    public const string TxtAutoPlay = _prefix + "txt.AutoPlay";
 
     static _loc() {
       LocalizationManager.Register(_assembly, [
@@ -45,8 +51,13 @@ public sealed class MediaPlayer : ObservableObject {
         (SetEndMarker, "Set end"),
         (SetNewClip, "Create new or close video clip"),
         (SetNewImage, "Create new video image"),
-        (SetStartMarker, "Set start")
-      ]);
+        (SetStartMarker, "Set start"),
+        (TxtSpeed, "Speed"),
+        (TxtRepeatForSeconds, "Time in seconds the video clip is repeated for"),
+        (TxtVolume, "Volume"),
+        (TxtMute, "Mute"),
+        (TxtAutoPlay, "Auto play")
+      ]) ;
     }
 
     public static void Register() { }
@@ -67,6 +78,12 @@ public sealed class MediaPlayer : ObservableObject {
     SetNewClipCommand.Text = _loc.Get(_loc.SetNewClip);
     SetNewImageCommand.Text = _loc.Get(_loc.SetNewImage);
     SetStartMarkerCommand.Text = _loc.Get(_loc.SetStartMarker);
+
+    OnPropertyChanged(nameof(TxtSpeed));
+    OnPropertyChanged(nameof(TxtRepeatForSeconds));
+    OnPropertyChanged(nameof(TxtVolume));
+    OnPropertyChanged(nameof(TxtMute));
+    OnPropertyChanged(nameof(TxtAutoPlay));
   }
 
   public enum MediaPlayType { Video, Clip, Clips, Group }
@@ -235,6 +252,12 @@ public sealed class MediaPlayer : ObservableObject {
   public event EventHandler<Tuple<IVideoItem, bool>>? MarkerSetEvent;
   public event EventHandler? MediaOpenedEvent;
   public event EventHandler? MediaEndedEvent;
+
+  public string TxtSpeed => _loc.Get(_loc.TxtSpeed);
+  public string TxtRepeatForSeconds => _loc.Get(_loc.TxtRepeatForSeconds);
+  public string TxtVolume => _loc.Get(_loc.TxtVolume);
+  public string TxtMute => _loc.Get(_loc.TxtMute);
+  public string TxtAutoPlay => _loc.Get(_loc.TxtAutoPlay);
 
   public MediaPlayer() {
     _playTypes = _getPlayTypes();
