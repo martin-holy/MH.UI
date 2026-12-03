@@ -13,7 +13,7 @@ public class SlidePanel : ObservableObject {
   internal static class _loc {
     private static readonly Assembly _assembly = typeof(_loc).Assembly;
 
-    public const string TxtPinButton = "SlidePanel.txt.PinButton";
+    public const string TxtPinButton = "SlidePanel.btn.Pin.ToolTip";
 
     static _loc() {
       LocalizationManager.Register(_assembly, [
