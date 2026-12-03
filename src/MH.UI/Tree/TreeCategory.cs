@@ -58,7 +58,7 @@ public class TreeCategory : TreeItem, ITreeCategory {
     public const string ItemCreateTitle = _prefix + "ItemCreate.dlg.Title";
     public const string ItemDelete = _prefix + "ItemDelete.cmd";
     public const string ItemMoveToGroup = _prefix + "ItemMoveToGroup.cmd";
-    public const string ItemRename = _prefix + "ItemRrename.cmd";
+    public const string ItemRename = _prefix + "ItemRename.cmd";
     public const string ItemRenameMessage = _prefix + "ItemRename.dlg.Message";
     public const string ItemRenameTitle = _prefix + "ItemRename.dlg.Title";
 
