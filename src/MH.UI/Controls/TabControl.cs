@@ -104,7 +104,7 @@ public class TabControl : ObservableObject {
     _raiseTabClosed(tab);
   }
 
-  public IListItem? GetTabByData(object data) =>
+  public IListItem? GetTabByData(object? data) =>
     Tabs.FirstOrDefault(x => ReferenceEquals(x.Data, data));
 
   public void UpdateMaxTabSize(double? width, double? height) {
