@@ -1,5 +1,6 @@
 6.2.0(not released):
 	- [U] CollectionView.SortField: Title property
+	- [U] MenuItem: Binding Text to Command.Text
 
 6.1.0:
 	- [U] Dialog: protected _onBeforeShow method
