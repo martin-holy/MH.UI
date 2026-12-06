@@ -8,7 +8,6 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Timers;
 using Timer = System.Timers.Timer;
 
 namespace MH.UI.Controls;
@@ -31,11 +30,11 @@ public sealed class MediaPlayer : ObservableObject {
     public const string SetNewClip = _prefix + "SetNewClip.cmd";
     public const string SetNewImage = _prefix + "SetNewImage.cmd";
     public const string SetStartMarker = _prefix + "SetStartMarker.cmd";
-    public const string TxtSpeed = _prefix + "txt.Speed";
-    public const string TxtRepeatForSeconds = _prefix + "txt.RepeatForSeconds";
-    public const string TxtVolume = _prefix + "txt.Volume";
-    public const string TxtMute = _prefix + "txt.Mute";
-    public const string TxtAutoPlay = _prefix + "txt.AutoPlay";
+    public const string HintSpeed = _prefix + "Speed.hint";
+    public const string HintRepeatForSeconds = _prefix + "RepeatForSeconds.hint";
+    public const string HintVolume = _prefix + "Volume.hint";
+    public const string HintMute = _prefix + "Mute.hint";
+    public const string HintAutoPlay = _prefix + "AutoPlay.hint";
 
     static _loc() {
       LocalizationManager.Register(_assembly, [
@@ -52,11 +51,11 @@ public sealed class MediaPlayer : ObservableObject {
         (SetNewClip, "Create new or close video clip"),
         (SetNewImage, "Create new video image"),
         (SetStartMarker, "Set start"),
-        (TxtSpeed, "Speed"),
-        (TxtRepeatForSeconds, "Time in seconds the video clip is repeated for"),
-        (TxtVolume, "Volume"),
-        (TxtMute, "Mute"),
-        (TxtAutoPlay, "Auto play")
+        (HintSpeed, "Speed"),
+        (HintRepeatForSeconds, "Time in seconds the video clip is repeated for"),
+        (HintVolume, "Volume"),
+        (HintMute, "Mute"),
+        (HintAutoPlay, "Auto play")
       ]) ;
     }
 
@@ -79,11 +78,11 @@ public sealed class MediaPlayer : ObservableObject {
     SetNewImageCommand.Text = _loc.Get(_loc.SetNewImage);
     SetStartMarkerCommand.Text = _loc.Get(_loc.SetStartMarker);
 
-    OnPropertyChanged(nameof(TxtSpeed));
-    OnPropertyChanged(nameof(TxtRepeatForSeconds));
-    OnPropertyChanged(nameof(TxtVolume));
-    OnPropertyChanged(nameof(TxtMute));
-    OnPropertyChanged(nameof(TxtAutoPlay));
+    OnPropertyChanged(nameof(HintSpeed));
+    OnPropertyChanged(nameof(HintRepeatForSeconds));
+    OnPropertyChanged(nameof(HintVolume));
+    OnPropertyChanged(nameof(HintMute));
+    OnPropertyChanged(nameof(HintAutoPlay));
   }
 
   public enum MediaPlayType { Video, Clip, Clips, Group }
@@ -253,11 +252,11 @@ public sealed class MediaPlayer : ObservableObject {
   public event EventHandler? MediaOpenedEvent;
   public event EventHandler? MediaEndedEvent;
 
-  public string TxtSpeed => _loc.Get(_loc.TxtSpeed);
-  public string TxtRepeatForSeconds => _loc.Get(_loc.TxtRepeatForSeconds);
-  public string TxtVolume => _loc.Get(_loc.TxtVolume);
-  public string TxtMute => _loc.Get(_loc.TxtMute);
-  public string TxtAutoPlay => _loc.Get(_loc.TxtAutoPlay);
+  public string HintSpeed => _loc.Get(_loc.HintSpeed);
+  public string HintRepeatForSeconds => _loc.Get(_loc.HintRepeatForSeconds);
+  public string HintVolume => _loc.Get(_loc.HintVolume);
+  public string HintMute => _loc.Get(_loc.HintMute);
+  public string HintAutoPlay => _loc.Get(_loc.HintAutoPlay);
 
   public MediaPlayer() {
     _playTypes = _getPlayTypes();
