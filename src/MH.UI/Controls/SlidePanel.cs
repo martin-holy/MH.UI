@@ -13,11 +13,11 @@ public class SlidePanel : ObservableObject {
   internal static class _loc {
     private static readonly Assembly _assembly = typeof(_loc).Assembly;
 
-    public const string TxtPinButton = "SlidePanel.btn.Pin.ToolTip";
+    public const string HintPinButton = "SlidePanel.btn.Pin.hint";
 
     static _loc() {
       LocalizationManager.Register(_assembly, [
-        (TxtPinButton, "Pin panel")
+        (HintPinButton, "Pin panel")
       ]);
     }
 
@@ -28,7 +28,7 @@ public class SlidePanel : ObservableObject {
   }
 
   private void _localize() {
-    OnPropertyChanged(nameof(TxtPinButton));
+    OnPropertyChanged(nameof(HintPinButton));
   }
 
   public enum LayoutMode { None, Overlay, Docked }
@@ -51,7 +51,7 @@ public class SlidePanel : ObservableObject {
   public double Size { get => _size; set => _setSize(value); }
   public double GridSize { get => _gridSize; set => _setGridSize(value); }
   public int AutoCloseDelay { get => _autoCloseDelay; set { _autoCloseCts?.Cancel(); _autoCloseDelay = value; } }
-  public string TxtPinButton => _loc.Get(_loc.TxtPinButton);
+  public string HintPinButton => _loc.Get(_loc.HintPinButton);
 
   public SlidePanel(Dock dock, object content) {
     Dock = dock;
