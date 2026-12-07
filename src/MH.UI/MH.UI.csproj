@@ -21,19 +21,19 @@
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<RepositoryUrl>https://github.com/martin-holy/MH.UI</RepositoryUrl>
 
-		<Version>6.1.0</Version>
+		<Version>6.2.0</Version>
 		<AssemblyVersion>6.0.0.0</AssemblyVersion>
-		<FileVersion>6.1.0.0</FileVersion>
+		<FileVersion>6.2.0.0</FileVersion>
 
 		<IncludeSymbols>true</IncludeSymbols>
 		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
 	</PropertyGroup>
 
-	<ItemGroup Condition="'$(Configuration)'=='Release'">
-		<PackageReference Include="MH.Utils" Version="5.1.0" />
+	<ItemGroup Condition="'$(Configuration)'=='Release' and '$(UseLocalProjects)'!='true'">
+		<PackageReference Include="MH.Utils" Version="5.3.0" />
 	</ItemGroup>
 
-	<ItemGroup Condition="'$(Configuration)'=='Debug'">
+	<ItemGroup Condition="'$(Configuration)'=='Debug' or '$(UseLocalProjects)'=='true'">
 		<ProjectReference Include="..\..\..\MH.Utils\src\MH.Utils\MH.Utils.csproj" />
 	</ItemGroup>
 

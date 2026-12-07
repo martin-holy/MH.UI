@@ -1,7 +1,8 @@
-6.2.0(not released):
+6.2.0:
 	- [U] CollectionView.SortField: Title property
 	- [U] MenuItem: Binding Text to Command.Text
 	- [N] Czech translation
+	- [U] MH.Utils 5.3.0
 
 6.1.0:
 	- [U] Dialog: protected _onBeforeShow method
