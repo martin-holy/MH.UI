@@ -1,3 +1,6 @@
+6.3.0(not released):
+	- [N] CollectionView: SelectedCount property
+
 6.2.0:
 	- [U] CollectionView.SortField: Title property
 	- [U] MenuItem: Binding Text to Command.Text
