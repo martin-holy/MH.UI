@@ -85,6 +85,7 @@ public abstract class CollectionView : TreeView {
   public enum ViewMode { Content, Details, List, ThumbBig, ThumbMedium, ThumbSmall, Tiles }
 
   protected bool _layoutDirty;
+  private int _selectedCount;
 
   public class SortField<T>(string name, string title, Func<T, IComparable> selector, IComparer? comparer = null) : ObservableObject {
     private string _title = title;
@@ -109,6 +110,7 @@ public abstract class CollectionView : TreeView {
   public string Icon { get; set; }
   public string Name { get; set; }
   public static int ItemBorderSize { get; set; } = 2;
+  public int SelectedCount { get => _selectedCount; set { _selectedCount = value; OnPropertyChanged(); } }
 
   public static KeyValuePair<SortOrder, string>[] SortOrderTextMap { get; } = [
     new (SortOrder.Ascending, _loc.Get(_loc.SortOrderAscending)),
