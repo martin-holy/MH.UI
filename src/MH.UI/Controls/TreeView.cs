@@ -16,12 +16,14 @@ public interface ITreeViewHost {
 
 public class TreeView : ObservableObject {
   private ITreeItem? _topTreeItem;
+  private object? _scrollToolTipContent;
 
   public ITreeViewHost? Host { get; set; }
   public ExtObservableCollection<ITreeItem> RootHolder { get; } = [];
   public FlatTree FlatTree { get; }
   public Selecting<ITreeItem> SelectedTreeItems { get; } = new();
   public ITreeItem? TopTreeItem { get => _topTreeItem; set { _topTreeItem = value; _onTopTreeItemChanged(); } }
+  public object? ScrollToolTipContent { get => _scrollToolTipContent; set => _setIfVary(ref _scrollToolTipContent, value); }
   public bool IsVisible { get; private set; }
   public ITreeItem[] TopTreeItemPath => _topTreeItem == null ? [] : [.. _topTreeItem.GetThisAndParents().Skip(1).Reverse().Skip(1)];
   // TODO rename and combine with single and multi select
