@@ -1,5 +1,7 @@
 6.3.0(not released):
 	- [N] CollectionView: SelectedCount property
+	- [N] TreeView: ScrollToolTipContent
+	- [N] CollectionView: Position/Count in vertical scroll bar tool tip
 
 6.2.0:
 	- [U] CollectionView.SortField: Title property
