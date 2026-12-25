@@ -185,22 +185,9 @@ public abstract class CollectionView<T> : CollectionView where T : class, ISelec
   public T? LastSelectedItem { get; protected set; }
   public CollectionViewGroup<T>? TopGroup { get; set; }
   public CollectionViewRow<T>? LastSelectedRow { get; protected set; }
-  public CollectionView.SortField<T>? DefaultSortField { get; set; }
-  public CollectionView.SortOrder DefaultSortOrder { get; set; } = CollectionView.SortOrder.Ascending;
-
-  public string PositionSlashCount {
-    get {
-      var group = LastSelectedRow?.Parent as CollectionViewGroup<T>;
-      var totalCount = Root.Source.Count;
-      var groupCount = group?.Source.Count ?? 0;
-      var position = LastSelectedItem == null ? 0 : group?.Source.IndexOf(LastSelectedItem) + 1 ?? 0;
-
-      if (position == 0) return totalCount.ToString();
-      return totalCount == groupCount
-        ? $"{position}/{groupCount}"
-        : $"{position}/{groupCount}/{totalCount}";
-    }
-  }
+  public SortField<T>? DefaultSortField { get; set; }
+  public SortOrder DefaultSortOrder { get; set; } = SortOrder.Ascending;
+  public string PositionSlashCount => _getPositionSlashCount(LastSelectedRow?.Parent as CollectionViewGroup<T>, LastSelectedItem);
 
   public AsyncRelayCommand<CollectionViewGroup<T>> OpenGroupByDialogCommand { get; }
   public RelayCommand<CollectionViewGroup<T>> ShuffleCommand { get; }
@@ -470,6 +457,19 @@ public abstract class CollectionView<T> : CollectionView where T : class, ISelec
       if (row.Leaves.Count > 0)
         TopItem = row.Leaves[0];
     }
+
+    ScrollToolTipContent = _getPositionSlashCount(TopGroup, TopItem);
+  }
+
+  private string _getPositionSlashCount(CollectionViewGroup<T>? group, T? item) {
+    var totalCount = Root.Source.Count;
+    var groupCount = group?.Source.Count ?? 0;
+    var position = item == null ? 0 : group?.Source.IndexOf(item) + 1 ?? 0;
+
+    if (position == 0) return totalCount.ToString();
+    return totalCount == groupCount
+      ? $"{position}/{groupCount}"
+      : $"{position}/{groupCount}/{totalCount}";
   }
 
   public void ScrollTo(CollectionViewGroup<T>? group, T? item, bool exactly = true) {
@@ -590,9 +590,9 @@ public abstract class CollectionView<T> : CollectionView where T : class, ISelec
   }
 
   public List<T> Sort(List<T> source, SortField<T>? field = null, SortOrder? order = null) {
-    if (field == null) field = DefaultSortField;
+    field ??= DefaultSortField;
     if (field == null) return source;
-    if (order == null) order = DefaultSortOrder;
+    order ??= DefaultSortOrder;
 
     var cmp = field.Comparer;
 
