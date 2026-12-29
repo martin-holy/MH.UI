@@ -265,6 +265,8 @@ public abstract class CollectionView<T> : CollectionView where T : class, ISelec
       CurrentSortOrder = DefaultSortOrder
     };
 
+    _pendingRemove.Clear();
+    _pendingUpdate.Clear();
     TopGroup = null;
     TopItem = default;
     Host?.ScrollToTop();
