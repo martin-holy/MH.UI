@@ -341,10 +341,10 @@ public abstract class CollectionView<T> : CollectionView where T : class, ISelec
 
     var toReWrap = new HashSet<CollectionViewGroup<T>>();
 
-    if (remove) {
-      if (items.Contains(TopItem))
-        TopItem = TopGroup?.Source.GetNextOrPreviousItem(items);
+    if (items.Contains(TopItem))
+      TopItem = TopGroup?.Source.GetNextOrPreviousItem(items);
 
+    if (remove) {
       foreach (var item in items)
         Root.RemoveItem(item, toReWrap);
     }

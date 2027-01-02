@@ -3,6 +3,7 @@
 	- [N] TreeView: ScrollToolTipContent
 	- [N] CollectionView: Position/Count in vertical scroll bar tool tip
 	- [B] CollectionView: Clear pending remove and update on reload
+	- [B] CollectionView: Update TopItem on ReGroupItems
 
 6.2.0:
 	- [U] CollectionView.SortField: Title property
